@@ -1,0 +1,17 @@
+---
+title: "psc_mapping"
+output: html_document
+date: "2026-02-06"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(sf)
+
+terr <- st_read("psc_electric_territories/EL_PSCW_ServTerr_IOU.shp")
+st_write(terr, "PSC_Electric_Territories.geojson", delete_dsn = TRUE)
+```
+
