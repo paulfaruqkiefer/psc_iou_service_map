@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Wisconsin Electric Service Territories</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- MapLibre -->
+  <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+
+  <style>
+    body { margin: 0; }
+    #map { width: 100vw; height: 100vh; }
+    .tooltip {
+      background: white;
+      border: 1px solid #ccc;
+      padding: 6px 8px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+<div id="map"></div>
+
+<script>
+const map = new maplibregl.Map({
+  container: 'map',
+  style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+  center: [-89.5, 44.5],
+  zoom: 6
+});
+
+map.on('load', () => {
+  map.addSource('territories', {
+    type: 'geojson',
+    data: 'https://YOUR_URL/psc_electric_territories.geojson'
+  });
+
+  map.addLayer({
+    id: 'territories-fill',
+    type: 'fill',
+    source: 'territories',
+    paint: {
+      'fill-color': [
+        'match',
+        ['get', 'utility_type'],
+        'Investor-Owned', '#1f78b4',
+        'Municipal', '#33a02c',
+        'Cooperative', '#e31a1c',
+        '#cccccc'
+      ],
+      'fill-opacity': 0.6
+    }
+  });
+
+  map.addLayer({
+    id: 'territories-outline',
+    type: 'line',
+    source: 'territories',
+    paint: {
+      'line-color': '#333',
+      'line-width': 0.5
+    }
+  });
+});
+
+// Hover tooltip
+const popup = new maplibregl.Popup({
+  closeButton: false,
+  closeOnClick: false
+});
+
+map.on('mousemove', 'territories-fill', (e) => {
+  map.getCanvas().style.cursor = 'pointer';
+
+  const props = e.features[0].properties;
+  popup
+    .setLngLat(e.lngLat)
+    .setHTML(`
+      <strong>${props.UTILITY_NAME || 'Utility'}</strong><br/>
+      ${props.utility_type}
+    `)
+    .addTo(map);
+});
+
+map.on('mouseleave', 'territories-fill', () => {
+  map.getCanvas().style.cursor = '';
+  popup.remove();
+});
+</script>
+</body>
+</html>
